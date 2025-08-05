@@ -20,10 +20,12 @@ import ScheduleFormModal from '../modals/ScheduleFormModal'
 
 const SchedulesList: React.FC = () => {
   const { isLoading, withLoading } = useLoadingState()
-  
+
   const [schedules, setSchedules] = useState<Schedule[]>([])
   const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState<'all' | 'enabled' | 'disabled'>('all')
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'enabled' | 'disabled'
+  >('all')
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [totalItems, setTotalItems] = useState(0)
@@ -42,9 +44,11 @@ const SchedulesList: React.FC = () => {
           page: currentPage,
           limit: PAGE_SIZE,
           ...(searchQuery && { search: searchQuery }),
-          ...(statusFilter !== 'all' && { enabled: statusFilter === 'enabled' })
+          ...(statusFilter !== 'all' && {
+            enabled: statusFilter === 'enabled',
+          }),
         }
-        
+
         const response = await schedulerService.getSchedules(params)
         setSchedules(response.data || [])
         setTotalPages(Math.ceil((response.pagination?.total || 0) / PAGE_SIZE))
@@ -57,7 +61,11 @@ const SchedulesList: React.FC = () => {
   }
 
   const handleDeleteSchedule = async (schedule: Schedule) => {
-    if (!confirm(`Are you sure you want to delete "${schedule.name}"? This action cannot be undone.`)) {
+    if (
+      !confirm(
+        `Are you sure you want to delete "${schedule.name}"? This action cannot be undone.`
+      )
+    ) {
       return
     }
 
@@ -118,26 +126,25 @@ const SchedulesList: React.FC = () => {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     })
   }
 
   const getStatusBadge = (enabled: boolean) => {
-    return enabled 
-      ? 'bg-green-100 text-green-800' 
-      : 'bg-gray-100 text-gray-800'
+    return enabled ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
   }
 
   const filteredSchedules = schedules.filter(schedule => {
-    const matchesSearch = !searchQuery || 
+    const matchesSearch =
+      !searchQuery ||
       schedule.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       schedule.description?.toLowerCase().includes(searchQuery.toLowerCase())
-    
-    const matchesStatus = 
-      (statusFilter === 'all') ||
+
+    const matchesStatus =
+      statusFilter === 'all' ||
       (statusFilter === 'enabled' && schedule.enabled) ||
       (statusFilter === 'disabled' && !schedule.enabled)
-    
+
     return matchesSearch && matchesStatus
   })
 
@@ -172,12 +179,16 @@ const SchedulesList: React.FC = () => {
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-          
+
           <div className="flex items-center space-x-2">
             <FunnelIcon className="w-5 h-5 text-gray-400" />
             <select
               value={statusFilter}
-              onChange={(e) => handleStatusFilterChange(e.target.value as 'all' | 'enabled' | 'disabled')}
+              onChange={e =>
+                handleStatusFilterChange(
+                  e.target.value as 'all' | 'enabled' | 'disabled'
+                )
+              }
               className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="all">All Status</option>
@@ -198,9 +209,11 @@ const SchedulesList: React.FC = () => {
           <div className="text-gray-400 mb-4">
             <ClockIcon className="w-16 h-16 mx-auto" />
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No schedules found</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            No schedules found
+          </h3>
           <p className="text-gray-600 mb-4">
-            {searchQuery || statusFilter !== 'all' 
+            {searchQuery || statusFilter !== 'all'
               ? 'Try adjusting your search or filter criteria.'
               : 'Get started by creating your first schedule.'}
           </p>
@@ -235,7 +248,7 @@ const SchedulesList: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {filteredSchedules.map((schedule) => (
+                {filteredSchedules.map(schedule => (
                   <tr key={schedule.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div>
@@ -255,7 +268,11 @@ const SchedulesList: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(schedule.enabled)}`}>
+                      <span
+                        className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(
+                          schedule.enabled
+                        )}`}
+                      >
                         {schedule.enabled ? 'Enabled' : 'Disabled'}
                       </span>
                     </td>
@@ -268,18 +285,24 @@ const SchedulesList: React.FC = () => {
                       {schedule.nextRun ? formatDate(schedule.nextRun) : 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {schedule.lastRun ? formatDate(schedule.lastRun) : 'Never'}
+                      {schedule.lastRun
+                        ? formatDate(schedule.lastRun)
+                        : 'Never'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div className="flex items-center justify-end space-x-2">
                         <button
                           onClick={() => handleToggleSchedule(schedule)}
                           className={`${
-                            schedule.enabled 
-                              ? 'text-yellow-600 hover:text-yellow-900' 
+                            schedule.enabled
+                              ? 'text-yellow-600 hover:text-yellow-900'
                               : 'text-green-600 hover:text-green-900'
                           }`}
-                          title={schedule.enabled ? 'Disable Schedule' : 'Enable Schedule'}
+                          title={
+                            schedule.enabled
+                              ? 'Disable Schedule'
+                              : 'Enable Schedule'
+                          }
                         >
                           {schedule.enabled ? (
                             <PauseIcon className="w-4 h-4" />

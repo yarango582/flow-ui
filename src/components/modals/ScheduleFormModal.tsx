@@ -18,8 +18,8 @@ import {
   CreateScheduleRequest,
   UpdateScheduleRequest,
   Schedule,
-  FlowSummary
 } from '@/types/api'
+import { FlowSummary } from '@/types/flow'
 import CronExpressionBuilder from '@/components/ui/CronExpressionBuilder'
 
 /* ---------- validation schema ---------- */

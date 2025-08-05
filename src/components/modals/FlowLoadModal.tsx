@@ -15,7 +15,7 @@ import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
 // These are assumed to be your internal service and type definitions
 import { flowService } from '@/services';
-import { FlowSummary, FlowStatus } from '@/types/api';
+import { FlowSummary, FlowStatus } from '@/types/flow';
 
 // Props interface for the component
 interface FlowLoadModalProps {

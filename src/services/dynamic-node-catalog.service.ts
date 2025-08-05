@@ -148,12 +148,15 @@ class DynamicNodeCatalogService {
    */
   async getNodeDocumentation(type: string): Promise<any> {
     try {
-      const response = await fetch(`${this.API_BASE_URL}/catalog/documentation/${type}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
+      const response = await fetch(
+        `${this.API_BASE_URL}/catalog/documentation/${type}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      )
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
@@ -163,7 +166,7 @@ class DynamicNodeCatalogService {
       return responseData.data || responseData
     } catch (error) {
       console.error(`❌ Failed to fetch documentation for node ${type}:`, error)
-      
+
       // Fallback to basic node definition if documentation endpoint fails
       const node = await this.getDynamicNodeDefinition(type)
       return {
@@ -175,7 +178,7 @@ class DynamicNodeCatalogService {
         requirements: [],
         limitations: [],
         troubleshooting: [],
-        bestPractices: []
+        bestPractices: [],
       }
     }
   }

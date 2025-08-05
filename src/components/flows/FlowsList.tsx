@@ -14,7 +14,7 @@ import {
 import { toast } from 'react-hot-toast'
 import { useFlowStore } from '@/stores/flow-store'
 import { flowService, schedulerService } from '@/services'
-import { Flow, FlowSummary, FlowStatus } from '@/types/api'
+import { Flow, FlowSummary, FlowStatus } from '@/types/flow'
 import { useLoadingState } from '@/hooks/useLoadingState'
 import LoadingSpinner from '../ui/LoadingSpinner'
 

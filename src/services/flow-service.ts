@@ -9,36 +9,33 @@ import {
   FlowSummary,
   CreateFlowRequest,
   UpdateFlowRequest,
-  ValidationResult,
-  FlowVersion,
-  FlowQueryParams,
-  ApiResponse
-} from '@/types/api'
+  FlowVersion
+} from '@/types/flow'
+
+import { ValidationResult } from '@/types/validation'
+import { ApiResponse, FlowQueryParams } from '@/types/api'
 
 export class FlowService {
   /**
    * Get paginated list of flows
    */
   async getFlows(params?: FlowQueryParams): Promise<ApiResponse<FlowSummary[]>> {
-    const response = await apiClient.get<{ data: ApiResponse<FlowSummary[]> }>(
+    const response = await apiClient.get<ApiResponse<FlowSummary[]>>(
       apiClient.getUrl('/flows'),
       params
     )
-    return response.data
+    return response
   }
 
   /**
    * Get flow by ID
    */
   async getFlow(id: string): Promise<Flow> {
-    const response = await apiClient.get<any>(
+    const response = await apiClient.get<{ data: Flow }>(
       apiClient.getUrl(`/flows/${id}`)
     )
     console.log('Flow service - API response:', response)
-    // Check if the response has nested data structure
-    const flowData = response.data?.data || response.data
-    console.log('Flow service - extracted flow data:', flowData)
-    return flowData
+    return response.data
   }
 
   /**
@@ -76,9 +73,10 @@ export class FlowService {
    * Validate flow compatibility
    */
   async validateFlow(id: string): Promise<ValidationResult> {
-    return apiClient.post<ValidationResult>(
+    const response = await apiClient.post<{ data: ValidationResult }>(
       apiClient.getUrl(`/flows/${id}/validate`)
     )
+    return response.data
   }
 
   /**

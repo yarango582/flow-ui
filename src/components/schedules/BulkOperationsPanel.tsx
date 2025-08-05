@@ -5,7 +5,7 @@ import {
   PlayIcon,
   PauseIcon,
   TrashIcon,
-  EllipsisHorizontalIcon
+  EllipsisHorizontalIcon,
 } from '@heroicons/react/24/outline'
 import { toast } from 'react-hot-toast'
 import { useSchedulerStore } from '@/stores/scheduler-store'
@@ -22,12 +22,15 @@ interface BulkOperationsPanelProps {
 const BulkOperationsPanel: React.FC<BulkOperationsPanelProps> = ({
   selectedSchedules,
   onSelectionChange,
-  onRefresh
+  onRefresh,
 }) => {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
-  const [pendingOperation, setPendingOperation] = useState<'enable' | 'disable' | 'delete' | null>(null)
-  
-  const { bulkEnableSchedules, bulkDisableSchedules, deleteSchedule } = useSchedulerStore()
+  const [pendingOperation, setPendingOperation] = useState<
+    'enable' | 'disable' | 'delete' | null
+  >(null)
+
+  const { bulkEnableSchedules, bulkDisableSchedules, deleteSchedule } =
+    useSchedulerStore()
   const { handleError } = useErrorHandler()
   const { isLoading, withLoading } = useLoadingState()
 
@@ -36,10 +39,8 @@ const BulkOperationsPanel: React.FC<BulkOperationsPanelProps> = ({
   const disabledCount = selectedCount - enabledCount
 
   const handleBulkEnable = async () => {
-    const scheduleIds = selectedSchedules
-      .filter(s => !s.enabled)
-      .map(s => s.id)
-    
+    const scheduleIds = selectedSchedules.filter(s => !s.enabled).map(s => s.id)
+
     if (scheduleIds.length === 0) {
       toast.error('No disabled schedules selected')
       return
@@ -51,28 +52,36 @@ const BulkOperationsPanel: React.FC<BulkOperationsPanelProps> = ({
 
     if (result) {
       const { successCount, failureCount, errors } = result
-      
+
       if (successCount > 0) {
-        toast.success(`Successfully enabled ${successCount} schedule${successCount > 1 ? 's' : ''}`)
+        toast.success(
+          `Successfully enabled ${successCount} schedule${
+            successCount > 1 ? 's' : ''
+          }`
+        )
       }
-      
+
       if (failureCount > 0) {
-        toast.error(`Failed to enable ${failureCount} schedule${failureCount > 1 ? 's' : ''}`)
+        toast.error(
+          `Failed to enable ${failureCount} schedule${
+            failureCount > 1 ? 's' : ''
+          }`
+        )
         errors.forEach(error => {
-          console.error(`Failed to enable schedule ${error.scheduleId}: ${error.error}`)
+          console.error(
+            `Failed to enable schedule ${error.scheduleId}: ${error.error}`
+          )
         })
       }
-      
+
       onSelectionChange([])
       onRefresh()
     }
   }
 
   const handleBulkDisable = async () => {
-    const scheduleIds = selectedSchedules
-      .filter(s => s.enabled)
-      .map(s => s.id)
-    
+    const scheduleIds = selectedSchedules.filter(s => s.enabled).map(s => s.id)
+
     if (scheduleIds.length === 0) {
       toast.error('No enabled schedules selected')
       return
@@ -84,18 +93,28 @@ const BulkOperationsPanel: React.FC<BulkOperationsPanelProps> = ({
 
     if (result) {
       const { successCount, failureCount, errors } = result
-      
+
       if (successCount > 0) {
-        toast.success(`Successfully disabled ${successCount} schedule${successCount > 1 ? 's' : ''}`)
+        toast.success(
+          `Successfully disabled ${successCount} schedule${
+            successCount > 1 ? 's' : ''
+          }`
+        )
       }
-      
+
       if (failureCount > 0) {
-        toast.error(`Failed to disable ${failureCount} schedule${failureCount > 1 ? 's' : ''}`)
+        toast.error(
+          `Failed to disable ${failureCount} schedule${
+            failureCount > 1 ? 's' : ''
+          }`
+        )
         errors.forEach(error => {
-          console.error(`Failed to disable schedule ${error.scheduleId}: ${error.error}`)
+          console.error(
+            `Failed to disable schedule ${error.scheduleId}: ${error.error}`
+          )
         })
       }
-      
+
       onSelectionChange([])
       onRefresh()
     }
@@ -121,14 +140,22 @@ const BulkOperationsPanel: React.FC<BulkOperationsPanelProps> = ({
     })
 
     if (successCount > 0) {
-      toast.success(`Successfully deleted ${successCount} schedule${successCount > 1 ? 's' : ''}`)
+      toast.success(
+        `Successfully deleted ${successCount} schedule${
+          successCount > 1 ? 's' : ''
+        }`
+      )
     }
-    
+
     if (failureCount > 0) {
-      toast.error(`Failed to delete ${failureCount} schedule${failureCount > 1 ? 's' : ''}`)
+      toast.error(
+        `Failed to delete ${failureCount} schedule${
+          failureCount > 1 ? 's' : ''
+        }`
+      )
       errors.forEach(error => console.error(`Delete error: ${error}`))
     }
-    
+
     setShowConfirmDialog(false)
     setPendingOperation(null)
     onSelectionChange([])
@@ -150,9 +177,11 @@ const BulkOperationsPanel: React.FC<BulkOperationsPanelProps> = ({
     if (pendingOperation === 'delete') {
       return {
         title: 'Delete Schedules',
-        message: `Are you sure you want to delete ${selectedCount} schedule${selectedCount > 1 ? 's' : ''}? This action cannot be undone.`,
+        message: `Are you sure you want to delete ${selectedCount} schedule${
+          selectedCount > 1 ? 's' : ''
+        }? This action cannot be undone.`,
         confirmText: 'Delete',
-        confirmClass: 'bg-red-600 hover:bg-red-700'
+        confirmClass: 'bg-red-600 hover:bg-red-700',
       }
     }
     return { title: '', message: '', confirmText: '', confirmClass: '' }
@@ -175,13 +204,13 @@ const BulkOperationsPanel: React.FC<BulkOperationsPanelProps> = ({
                 {selectedCount} schedule{selectedCount > 1 ? 's' : ''} selected
               </span>
             </div>
-            
+
             {enabledCount > 0 && (
               <span className="text-sm text-green-700 bg-green-100 px-2 py-1 rounded">
                 {enabledCount} enabled
               </span>
             )}
-            
+
             {disabledCount > 0 && (
               <span className="text-sm text-gray-700 bg-gray-100 px-2 py-1 rounded">
                 {disabledCount} disabled
@@ -200,7 +229,7 @@ const BulkOperationsPanel: React.FC<BulkOperationsPanelProps> = ({
                 <span>Enable {disabledCount}</span>
               </button>
             )}
-            
+
             {enabledCount > 0 && (
               <button
                 onClick={() => confirmBulkOperation('disable')}
@@ -211,7 +240,7 @@ const BulkOperationsPanel: React.FC<BulkOperationsPanelProps> = ({
                 <span>Disable {enabledCount}</span>
               </button>
             )}
-            
+
             <button
               onClick={() => confirmBulkOperation('delete')}
               disabled={isLoading}
@@ -220,9 +249,9 @@ const BulkOperationsPanel: React.FC<BulkOperationsPanelProps> = ({
               <TrashIcon className="w-4 h-4" />
               <span>Delete</span>
             </button>
-            
+
             <div className="w-px h-4 bg-gray-300" />
-            
+
             <button
               onClick={() => onSelectionChange([])}
               className="text-sm text-gray-600 hover:text-gray-800"
@@ -231,11 +260,13 @@ const BulkOperationsPanel: React.FC<BulkOperationsPanelProps> = ({
             </button>
           </div>
         </div>
-        
+
         {isLoading && (
           <div className="mt-3 flex items-center space-x-2">
             <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-            <span className="text-sm text-blue-700">Processing operation...</span>
+            <span className="text-sm text-blue-700">
+              Processing operation...
+            </span>
           </div>
         )}
       </div>
@@ -255,11 +286,11 @@ const BulkOperationsPanel: React.FC<BulkOperationsPanelProps> = ({
                   </h3>
                 </div>
               </div>
-              
+
               <p className="text-sm text-gray-600 mb-6">
                 {operationText.message}
               </p>
-              
+
               <div className="flex justify-end space-x-3">
                 <button
                   onClick={() => {

@@ -9,7 +9,7 @@ import { XMarkIcon, DocumentCheckIcon } from '@heroicons/react/24/outline'
 import { toast } from 'react-hot-toast'
 // These are assumed to be your internal service and type definitions
 import { flowService } from '@/services'
-import { CreateFlowRequest, UpdateFlowRequest, FlowStatus } from '@/types/api'
+import { CreateFlowRequest, UpdateFlowRequest, FlowStatus } from '@/types/flow'
 
 // Zod schema for form validation
 const flowSaveSchema = z.object({
@@ -117,49 +117,14 @@ const FlowSaveModal: React.FC<FlowSaveModalProps> = ({
 
     setIsLoading(true)
     try {
-      console.log('FlowSaveModal: Original flowData.nodes:', flowData.nodes)
-      
-      // Transform nodes to match backend expectations
-      const transformedNodes = flowData.nodes.map(node => {
-        console.log('FlowSaveModal: Processing node:', node)
-        console.log('FlowSaveModal: Node has config directly:', node.config)
-        console.log('FlowSaveModal: Node has data.config:', node.data?.config)
-        const transformed = {
-          id: node.id,
-          type: node.data?.type || node.type,
-          version: "1.0.0", // Default version
-          position: {
-            x: String(node.position?.x || 0),
-            y: String(node.position?.y || 0)
-          },
-          config: node.config || node.data?.config || {}
-        }
-        console.log('FlowSaveModal: Transformed node:', transformed)
-        console.log('FlowSaveModal: Final config being sent:', transformed.config)
-        return transformed
-      })
-      
-      console.log('FlowSaveModal: Final transformedNodes:', transformedNodes)
-
-      // Transform connections to match backend expectations  
-      const transformedConnections = flowData.connections.map(conn => {
-        console.log('Connection data:', conn) // Debug log
-        return {
-          fromNodeId: String(conn.fromNodeId),
-          fromOutput: String(conn.fromOutput || 'output'),
-          toNodeId: String(conn.toNodeId),
-          toInput: String(conn.toInput || 'input')
-        }
-      })
-
       let savedFlow
       if (existingFlow) {
         // Prepare and send update request (without status)
         const updateRequest: UpdateFlowRequest = {
           name: data.name,
           description: data.description,
-          nodes: transformedNodes,
-          connections: transformedConnections,
+          nodes: flowData.nodes,
+          connections: flowData.connections,
           metadata: flowData.metadata,
         }
         savedFlow = await flowService.updateFlow(existingFlow.id, updateRequest)
@@ -169,9 +134,9 @@ const FlowSaveModal: React.FC<FlowSaveModalProps> = ({
         const createRequest: CreateFlowRequest = {
           name: data.name,
           description: data.description,
-          status: 'draft', // Default status for new flows
-          nodes: transformedNodes,
-          connections: transformedConnections,
+          status: 'draft',
+          nodes: flowData.nodes,
+          connections: flowData.connections,
           metadata: flowData.metadata,
         }
         savedFlow = await flowService.createFlow(createRequest)

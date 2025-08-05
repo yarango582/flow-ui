@@ -1,3 +1,16 @@
+// Re-export interfaces from their specific modules to avoid duplication
+export type { NodeInstance, NodeConnection, FlowStatus } from './flow'
+export type { 
+  ValidationError, 
+  ValidationWarning, 
+  ValidationResult,
+  ValidationState 
+} from './validation'
+
+// Import for internal use
+import type { NodeInstance, NodeConnection, FlowStatus } from './flow'
+
+// Generic Flow interface using the standardized types
 export interface Flow {
   id: string
   name: string
@@ -5,24 +18,9 @@ export interface Flow {
   nodes: NodeInstance[]
   connections: NodeConnection[]
   version: number
-  status: 'draft' | 'active' | 'inactive' | 'archived'
+  status: FlowStatus
   createdAt: string
   updatedAt: string
-}
-
-export interface NodeInstance {
-  id: string
-  type: string
-  version: string
-  config: Record<string, any>
-  position: { x: number; y: number }
-}
-
-export interface NodeConnection {
-  fromNodeId: string
-  fromOutput: string
-  toNodeId: string
-  toInput: string
 }
 
 export interface Schedule {

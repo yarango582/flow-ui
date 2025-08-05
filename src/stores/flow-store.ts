@@ -1,7 +1,13 @@
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
 import { flowService } from '@/services'
-import { Flow, FlowSummary, CreateFlowRequest, UpdateFlowRequest, ValidationResult } from '@/types/api'
+import {
+  Flow,
+  FlowSummary,
+  CreateFlowRequest,
+  UpdateFlowRequest,
+} from '@/types/flow'
+import { ValidationResult } from '@/types/validation'
 
 interface FlowStore {
   // State
@@ -44,13 +50,13 @@ export const useFlowStore = create<FlowStore>()(
     error: null,
 
     // Basic setters
-    setCurrentFlow: (flow) => set({ currentFlow: flow }),
-    setValidationResults: (results) => set({ validationResults: results }),
-    setLoading: (loading) => set({ isLoading: loading }),
-    setError: (error) => set({ error }),
+    setCurrentFlow: flow => set({ currentFlow: flow }),
+    setValidationResults: results => set({ validationResults: results }),
+    setLoading: loading => set({ isLoading: loading }),
+    setError: error => set({ error }),
 
     // API Operations
-    loadFlows: async (params) => {
+    loadFlows: async params => {
       try {
         set({ isLoading: true, error: null })
         const response = await flowService.getFlows(params)
@@ -82,7 +88,7 @@ export const useFlowStore = create<FlowStore>()(
         set({ isLoading: true, error: null })
         const flow = await flowService.createFlow(request)
         set({ currentFlow: flow })
-        
+
         // Refresh flows list
         await get().loadFlows()
         return flow
@@ -99,13 +105,13 @@ export const useFlowStore = create<FlowStore>()(
         set({ isLoading: true, error: null })
         const flow = await flowService.updateFlow(id, request)
         set({ currentFlow: flow })
-        
+
         // Update flow in the list
-        const flows = get().flows.map(f => 
+        const flows = get().flows.map(f =>
           f.id === id ? { ...f, ...flow } : f
         )
         set({ flows })
-        
+
         return flow
       } catch (error: any) {
         set({ error: error.message || 'Failed to update flow' })
@@ -119,11 +125,11 @@ export const useFlowStore = create<FlowStore>()(
       try {
         set({ isLoading: true, error: null })
         await flowService.deleteFlow(id)
-        
+
         // Remove from flows list
         const flows = get().flows.filter(f => f.id !== id)
         set({ flows })
-        
+
         // Clear current flow if it was deleted
         if (get().currentFlow?.id === id) {
           set({ currentFlow: null })
@@ -155,7 +161,7 @@ export const useFlowStore = create<FlowStore>()(
         set({ isLoading: true, error: null })
         const flow = await flowService.duplicateFlow(id, newName)
         set({ currentFlow: flow })
-        
+
         // Refresh flows list
         await get().loadFlows()
         return flow
@@ -185,7 +191,7 @@ export const useFlowStore = create<FlowStore>()(
         set({ isLoading: true, error: null })
         const flow = await flowService.importFlow(flowData)
         set({ currentFlow: flow })
-        
+
         // Refresh flows list
         await get().loadFlows()
         return flow
@@ -204,12 +210,13 @@ export const useFlowStore = create<FlowStore>()(
 
     clearError: () => set({ error: null }),
 
-    reset: () => set({
-      flows: [],
-      currentFlow: null,
-      validationResults: null,
-      isLoading: false,
-      error: null
-    })
+    reset: () =>
+      set({
+        flows: [],
+        currentFlow: null,
+        validationResults: null,
+        isLoading: false,
+        error: null,
+      }),
   }))
 )
